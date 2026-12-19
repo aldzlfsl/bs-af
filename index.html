@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil Brawl Stars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a0e45; --bg2:#241260; --panel:#33198a; --panel2:#3f21a8;
+  --ink:#000; --text:#fff; --muted:#bfb0f5;
+  --yellow:#ffd21f; --blue:#35a7ff; --green:#39d98a; --red:#ff4d5e; --pink:#ff6fd8;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:12px}
+body{
+  font-family:'Nunito',system-ui,sans-serif;font-weight:600;color:var(--text);
+  background:
+    radial-gradient(circle at 12% 8%,#4b25c9 0,transparent 38%),
+    radial-gradient(circle at 92% 30%,#7a1fa8 0,transparent 32%),
+    repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.025) 22px 44px),
+    var(--bg);
+  background-attachment:fixed;min-height:100vh;line-height:1.45;
+}
+h1,h2,h3,.fat{font-family:'Lilita One','Impact',sans-serif;font-weight:400;letter-spacing:.01em}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 80px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.pop{border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:14px}
+
+/* barre du haut */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}
+.logo{font-family:'Lilita One',sans-serif;font-size:1.5rem;color:var(--yellow);
+  text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 4px 0 #000}
+.btn{cursor:pointer;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:12px;
+  padding:9px 16px;background:var(--panel2);font-weight:800;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn.main{background:var(--yellow);color:#000;font-family:'Lilita One',sans-serif;font-size:1.2rem;padding:12px 26px}
+
+/* connexion API */
+#setup{background:var(--panel);padding:18px;margin-bottom:22px;display:none}
+#setup.open{display:block}
+#setup h2{font-size:1.3rem;margin-bottom:6px;color:var(--yellow)}
+#setup p,#setup li{color:var(--muted);font-size:.95rem}
+#setup ol{margin:8px 0 14px 20px}
+#setup a{color:var(--blue)}
+#setup code{background:#0006;padding:1px 6px;border-radius:6px;color:#fff;user-select:all}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-weight:800;font-size:.9rem}
+.field input{width:100%;padding:10px 12px;border-radius:10px;border:3px solid #000;background:#1a0e45;color:#fff}
+
+/* recherche */
+.hero{text-align:center;padding:8px 0 26px}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 7px 0 #000}
+.hero p{margin:14px auto 20px;color:var(--muted);max-width:46ch}
+.search{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tagbox{display:flex;align-items:center;background:#fff;color:#000;border:3px solid #000;border-radius:14px;
+  box-shadow:0 5px 0 #000;padding:0 14px;min-width:min(100%,300px)}
+.tagbox span{font-family:'Lilita One',sans-serif;font-size:1.6rem;color:#8a6df0;margin-right:4px}
+.tagbox input{border:0;outline:0;background:transparent;padding:13px 0;font-family:'Lilita One',sans-serif;
+  font-size:1.5rem;text-transform:uppercase;width:100%;color:#000}
+.tagbox:focus-within{outline:3px solid var(--yellow);outline-offset:3px}
+#recent{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#recent button{cursor:pointer;border:2px solid #000;border-radius:999px;background:var(--panel);padding:4px 12px;font-weight:800;font-size:.9rem}
+#recent button:hover{background:var(--panel2)}
+
+#msg{margin:20px auto 0;max-width:640px;text-align:center;padding:14px 18px;background:var(--red);color:#fff;display:none}
+#msg.info{background:var(--panel);}
+#msg.show{display:block}
+
+/* profil */
+#result{display:none}
+#result.show{display:block}
+.profile{background:var(--panel);padding:20px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-bottom:22px}
+.avatar{width:112px;height:112px;border-radius:22px;border:4px solid #000;box-shadow:0 5px 0 #000;background:var(--bg2);object-fit:cover}
+.pname{font-size:clamp(2rem,6vw,3.2rem);line-height:1;word-break:break-word;
+  text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 5px 0 #000}
+.ptag{color:var(--muted);font-weight:800;margin-top:6px}
+.ptag button{cursor:pointer;border:0;background:#0005;border-radius:8px;padding:1px 9px;margin-left:6px;font-weight:800;font-size:.85rem}
+.clubline{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:800}
+.clubline img{width:34px;height:34px}
+.badge{display:inline-block;background:var(--green);color:#000;border:2px solid #000;border-radius:8px;padding:0 8px;font-size:.8rem;font-weight:800;margin-left:6px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:34px}
+.stat{padding:12px 14px;background:var(--panel2)}
+.stat .v{font-family:'Lilita One',sans-serif;font-size:1.9rem;line-height:1.1}
+.stat .l{color:var(--muted);font-size:.9rem;font-weight:800}
+.stat.gold{background:var(--yellow);color:#000}
+.stat.gold .l{color:#4a3a00}
+
+h2.sec{font-size:1.9rem;margin:6px 0 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 4px 0 #000}
+h2.sec small{font-family:'Nunito';font-weight:800;font-size:1rem;text-shadow:none;color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.tools input,.tools select{padding:8px 12px;border-radius:10px;border:3px solid #000;background:#1a0e45;font-size:.95rem;font-weight:800}
+
+/* brawlers */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:38px}
+.bcard{position:relative;background:var(--panel);padding:10px 10px 12px;text-align:center}
+.bcard img{width:100%;aspect-ratio:1;object-fit:contain;display:block;margin-bottom:4px;min-height:70px}
+.bcard .n{font-family:'Lilita One',sans-serif;font-size:1.15rem;line-height:1.1}
+.bcard .t{font-family:'Lilita One',sans-serif;font-size:1.5rem;color:var(--yellow);
+  text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.bcard .r{color:var(--muted);font-size:.85rem;font-weight:800}
+.pow{position:absolute;top:8px;left:8px;background:var(--green);color:#000;border:2px solid #000;border-radius:8px;
+  padding:0 8px;font-family:'Lilita One',sans-serif;font-size:.95rem}
+.rk{position:absolute;top:8px;right:8px;background:var(--blue);color:#000;border:2px solid #000;border-radius:8px;
+  padding:0 8px;font-family:'Lilita One',sans-serif;font-size:.95rem}
+.chips{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:7px}
+.chips i{font-style:normal;font-size:.72rem;font-weight:800;background:#0006;border-radius:6px;padding:1px 6px}
+
+/* matchs */
+.battles{display:grid;gap:12px}
+.battle{background:var(--panel);overflow:hidden}
+.battle summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 14px}
+.battle summary::-webkit-details-marker{display:none}
+.res{font-family:'Lilita One',sans-serif;font-size:1.2rem;border:3px solid #000;border-radius:10px;padding:2px 12px;color:#000;min-width:104px;text-align:center}
+.res.victory{background:var(--green)} .res.defeat{background:var(--red);color:#fff}
+.res.draw,.res.rank{background:var(--yellow)}
+.bmode{font-family:'Lilita One',sans-serif;font-size:1.15rem}
+.bmap{color:var(--muted);font-size:.9rem;font-weight:800}
+.bmeta{text-align:right;font-weight:800;font-size:.9rem;color:var(--muted)}
+.tc{font-family:'Lilita One',sans-serif;font-size:1.2rem}
+.tc.up{color:var(--green)} .tc.down{color:var(--red)}
+.bbody{padding:4px 14px 16px;display:grid;gap:12px;border-top:2px solid #0006;background:#0002}
+.team{display:flex;gap:10px;flex-wrap:wrap}
+.pl{display:flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid #000;border-radius:12px;padding:4px 12px 4px 4px;min-width:170px}
+.pl img{width:44px;height:44px;object-fit:contain}
+.pl .pn{font-weight:800;line-height:1.1;word-break:break-word}
+.pl .pb{font-size:.8rem;color:var(--muted);font-weight:800}
+.pl.me{background:var(--yellow);color:#000}
+.pl.me .pb{color:#4a3a00}
+.star{margin-left:4px}
+.teamlabel{font-size:.85rem;font-weight:800;color:var(--muted)}
+
+footer{margin-top:50px;text-align:center;color:var(--muted);font-size:.85rem}
+
+@media (max-width:620px){
+  .profile{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .clubline{justify-content:center}
+  .battle summary{grid-template-columns:1fr auto}
+  .res{grid-column:1/-1}
+  .tools{margin-left:0;width:100%}
+  .tools input{flex:1}
+}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:10px;margin-bottom:22px}
+.tab{cursor:pointer;border:3px solid #000;box-shadow:0 4px 0 #000;border-radius:12px;padding:8px 24px;background:var(--panel);font-family:'Lilita One',sans-serif;font-size:1.25rem}
+.tab.on{background:var(--yellow);color:#000}
+.mut{color:var(--muted);font-size:.9rem}
+.rkhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0 30px}
+.panel{background:var(--panel);padding:14px}
+.panel h3{font-size:1.3rem;margin-bottom:8px;color:var(--yellow)}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) 70px 84px;gap:8px;align-items:center;padding:3px 0}
+.row img{width:30px;height:30px;object-fit:contain}
+.rn{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:12px;background:#0006;border-radius:6px;overflow:hidden;border:2px solid #000}
+.bar i{display:block;height:100%}
+.rv{text-align:right;font-weight:800}.rv small{color:var(--muted)}
+.form{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.gc{border:2px solid #000;border-radius:8px;padding:1px 9px;font-weight:800;font-size:.85rem;color:#000;background:var(--yellow)}
+.gc.victory{background:var(--green)}.gc.defeat{background:var(--red);color:#fff}
+.pkb{all:unset;cursor:pointer;display:block;border-radius:14px}
+.pkb:focus-visible{outline:3px solid var(--yellow)}
+.ob{background:var(--blue);color:#000;border:2px solid #000;border-radius:50%;min-width:26px;height:26px;display:grid;place-items:center;font-family:'Lilita One',sans-serif}
+dialog{margin:auto;max-width:660px;width:calc(100% - 24px);background:var(--panel);color:#fff;padding:20px}
+dialog::backdrop{background:#000a}
+dialog h3{font-size:1.5rem;margin-bottom:4px}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo">Profil Brawl Stars</div>
+  </div>
+
+  <section class="hero">
+    <h1>Trouve n'importe quel joueur</h1>
+    <p>Entre un tag de joueur et découvre ses trophées, ses brawlers et ses derniers matchs.</p>
+    <form class="search" id="form">
+      <label class="tagbox"><span>#</span><input id="tag" autocomplete="off" spellcheck="false" placeholder="2PP0LL" aria-label="Tag du joueur"></label>
+      <button class="btn main" type="submit">Voir le profil</button>
+    </form>
+    <div id="recent" aria-label="Recherches récentes"></div>
+    <div id="msg" class="pop" role="status"></div>
+  </section>
+
+  <main id="result"></main>
+
+  <footer>Données officielles Supercell, images Brawlify. Site non affilié à Supercell.</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('fr-FR');
+const DEFAULT_BASE = 'https://bsproxy.royaleapi.dev/v1';
+const IMG = 'https://cdn.brawlify.com';
+
+let state = { brawlers: [], sort: 'trophies', q: '' };
+
+/* ---------- messages ---------- */
+function say(text, info){
+  const m = $('#msg');
+  m.textContent = text;
+  m.className = 'pop show' + (info ? ' info' : '');
+}
+function hush(){ $('#msg').className = 'pop'; }
+
+/* ---------- API ---------- */
+async function api(path){
+  let r;
+  try{ r = await fetch('/api/v1' + path, { headers: { Accept: 'application/json' } }); }
+  catch(e){ throw { code: 'network' }; }
+  if (!r.ok) throw { code: r.status };
+  return r.json();
+}
+const encTag = t => encodeURIComponent('#' + t);
+const cleanTag = t => t.trim().toUpperCase().replace(/^#/, '').replace(/O/g, '0').replace(/[^0-9A-Z]/g, '');
+
+function explain(e){
+  switch(e.code){
+    case 404: return 'Aucun joueur avec ce tag. Vérifie les caractères (le tag ne contient pas de lettre O, seulement des zéros).';
+    case 403: return 'Accès refusé par l\'API Brawl Stars. Réessaie dans quelques minutes.';
+    case 429: return 'Trop de requêtes. Attends une minute puis réessaie.';
+    case 503: return 'L\'API de Brawl Stars est en maintenance. Réessaie plus tard.';
+    case 'network': return 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.';
+    default: return 'Erreur inattendue (' + e.code + '). Réessaie dans un instant.';
+  }
+}
+
+/* ---------- recherche ---------- */
+$('#form').addEventListener('submit', ev => { ev.preventDefault(); search($('#tag').value); });
+
+async function search(raw){
+  const tag = cleanTag(raw || '');
+  if (!tag){ say('Entre un tag de joueur, par exemple 2PP0LL.'); return; }
+  $('#tag').value = tag;
+  say('Chargement du profil…', true);
+  $('#result').className = '';
+  try{
+    const [p, bl] = await Promise.all([
+      api('/players/' + encTag(tag)),
+      api('/players/' + encTag(tag) + '/battlelog').catch(() => null)
+    ]);
+    let club = null;
+    if (p.club && p.club.tag) club = await api('/clubs/' + encTag(p.club.tag.replace('#',''))).catch(() => null);
+    hush();
+    remember(tag, p.name);
+    history.replaceState(null, '', '#' + tag);
+    render(p, bl, club);
+  }catch(e){
+    say(explain(e));
+  }
+}
+
+function remember(tag, name){
+  let list = [];
+  try{ list = JSON.parse(store.get('bs_recent') || '[]'); }catch(e){}
+  list = [{tag, name}, ...list.filter(x => x.tag !== tag)].slice(0, 6);
+  store.set('bs_recent', JSON.stringify(list));
+  drawRecent();
+}
+function drawRecent(){
+  let list = [];
+  try{ list = JSON.parse(store.get('bs_recent') || '[]'); }catch(e){}
+  $('#recent').innerHTML = list.map(x => `<button type="button" data-t="${esc(x.tag)}">${esc(x.name)}</button>`).join('');
+  $('#recent').querySelectorAll('button').forEach(b => b.onclick = () => search(b.dataset.t));
+}
+drawRecent();
+
+/* ---------- affichage ---------- */
+const nameColor = c => (c && /^0x[0-9a-f]{8}$/i.test(c)) ? '#' + c.slice(4) : '#ffffff';
+const bimg = id => `${IMG}/brawlers/borderless/${id}.png`;
+const hide = 'onerror="this.style.visibility=\'hidden\'"';
+
+function render(p, bl, club){
+  state.brawlers = p.brawlers || [];
+  state.sort = 'trophies'; state.q = '';
+  const mm = s => s ? Math.floor(s/60) + ' min ' + String(s%60).padStart(2,'0') + ' s' : '—';
+
+  const clubHTML = p.club && p.club.name ? `
+    <div class="clubline">
+      ${club && club.badgeId ? `<img src="${IMG}/club-badges/regular/${club.badgeId}.png" alt="" ${hide}>` : ''}
+      <span>${esc(p.club.name)}${club ? ` <span style="color:var(--muted);font-weight:800">(${club.members?.length ?? '?'}/30 membres, ${fmt(club.trophies)} trophées)</span>` : ''}</span>
+    </div>` : `<div class="clubline" style="color:var(--muted)">Ce joueur n'est dans aucun club.</div>`;
+
+  const stats = [
+    ['Trophées', fmt(p.trophies), 'gold'],
+    ['Record de trophées', fmt(p.highestTrophies)],
+    ['Niveau d\'expérience', p.expLevel],
+    ['Victoires 3c3', fmt(p['3vs3Victories'])],
+    ['Victoires solo', fmt(p.soloVictories)],
+    ['Victoires duo', fmt(p.duoVictories)],
+    ['Brawlers débloqués', state.brawlers.length],
+    ['Record Gros Brawler', mm(p.bestTimeAsBigBrawler)]
+  ].map(([l,v,c]) => `<div class="stat pop ${c||''}"><div class="v">${esc(v)}</div><div class="l">${l}</div></div>`).join('');
+
+  const items = (bl && bl.items) || [];
+  RK.tag = p.tag; RK.items = items; saveRanked(p.tag, items);
+  const battles = items.length
+    ? matchList(items, p.tag)
+    : `<p style="color:var(--muted)">Aucun match récent disponible pour ce joueur.</p>`;
+
+  $('#result').innerHTML = `
+    <div class="tabs" role="tablist"><button class="tab on" data-t="P">Profil</button><button class="tab" data-t="R">Ranked</button></div>
+    <div id="tabP"><section class="profile pop">
+      <img class="avatar" src="${IMG}/profile-icons/regular/${p.icon?.id}.png" alt="Icône de profil" ${hide}>
+      <div>
+        <h2 class="pname" style="color:${nameColor(p.nameColor)}">${esc(p.name)}</h2>
+        <div class="ptag">${esc(p.tag)}<button type="button" id="copyTag">Copier</button>
+          ${p.isQualifiedFromChampionshipChallenge ? '<span class="badge">Qualifié Championnat</span>' : ''}</div>
+        ${clubHTML}
+      </div>
+    </section>
+
+    <section class="stats">${stats}</section>
+
+    <h2 class="sec">Brawlers <small id="bcount"></small>
+      <span class="tools">
+        <input id="bq" type="search" placeholder="Chercher un brawler" aria-label="Chercher un brawler">
+        <select id="bs" aria-label="Trier les brawlers">
+          <option value="trophies">Trophées</option>
+          <option value="highest">Record</option>
+          <option value="rank">Rang</option>
+          <option value="power">Niveau de puissance</option>
+          <option value="name">Nom</option>
+        </select>
+      </span>
+    </h2>
+    <div class="grid" id="bgrid"></div>
+
+    <h2 class="sec">Derniers matchs <small>${items.length} matchs, clique pour voir les équipes</small></h2>
+    <div class="battles" id="mlist">${battles}</div></div><div id="tabR" hidden></div>
+  `;
+  $('#result').className = 'show';
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); $('#tabP').hidden = b.dataset.t !== 'P'; $('#tabR').hidden = b.dataset.t !== 'R'; });
+  drawRanked();
+  $('#copyTag').onclick = e => { navigator.clipboard?.writeText(p.tag); e.target.textContent = 'Copié'; };
+  $('#bq').oninput = e => { state.q = e.target.value.toLowerCase(); drawBrawlers(); };
+  $('#bs').onchange = e => { state.sort = e.target.value; drawBrawlers(); };
+  drawBrawlers();
+  $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function drawBrawlers(){
+  const key = { trophies:'trophies', highest:'highestTrophies', rank:'rank', power:'power' }[state.sort];
+  let list = state.brawlers.filter(b => b.name.toLowerCase().includes(state.q));
+  list.sort((a,b) => state.sort === 'name' ? a.name.localeCompare(b.name) : (b[key] - a[key]));
+  $('#bcount').textContent = list.length + ' / ' + state.brawlers.length;
+  $('#bgrid').innerHTML = list.map(b => {
+    const chips = [
+      b.gadgets?.length ? `Gadgets ${b.gadgets.length}` : '',
+      b.starPowers?.length ? `Star Powers ${b.starPowers.length}` : '',
+      b.gears?.length ? `Équipements ${b.gears.length}` : '',
+      b.hyperCharges?.length ? `Hypercharge ${b.hyperCharges.length}` : ''
+    ].filter(Boolean).map(c => `<i>${c}</i>`).join('');
+    return `<div class="bcard pop">
+      <span class="pow" title="Niveau de puissance">${b.power}</span>
+      <span class="rk" title="Rang">R${b.rank}</span>
+      <img src="${bimg(b.id)}" alt="${esc(b.name)}" loading="lazy" ${hide}>
+      <div class="n">${esc(b.name)}</div>
+      <div class="t">${fmt(b.trophies)}</div>
+      <div class="r">Record ${fmt(b.highestTrophies)}</div>
+      <div class="chips">${chips}</div>
+    </div>`;
+  }).join('') || '<p style="color:var(--muted)">Aucun brawler ne correspond.</p>';
+}
+
+/* ---------- matchs ---------- */
+function prettyMode(m){
+  if (!m) return 'Match';
+  return m.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
+}
+function parseTime(s){
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(s || '');
+  return m ? new Date(Date.UTC(+m[1], m[2]-1, +m[3], +m[4], +m[5], +m[6])) : null;
+}
+function ago(d){
+  if (!d) return '';
+  const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+  if (s < 3600) return 'il y a ' + Math.max(1, Math.round(s/60)) + ' min';
+  if (s < 86400) return 'il y a ' + Math.round(s/3600) + ' h';
+  return 'il y a ' + Math.round(s/86400) + ' j';
+}
+function battleHTML(b, meTag){
+  const bt = b.battle || {}, ev = b.event || {};
+  let cls = 'draw', label = 'Égalité';
+  if (bt.result === 'victory'){ cls = 'victory'; label = 'Victoire'; }
+  else if (bt.result === 'defeat'){ cls = 'defeat'; label = 'Défaite'; }
+  else if (bt.rank){ cls = 'rank'; label = 'Place ' + bt.rank; }
+  else if (!bt.result){ cls = 'rank'; label = 'Terminé'; }
+  const tc = bt.trophyChange;
+  const tcHTML = typeof tc === 'number' ? `<div class="tc ${tc >= 0 ? 'up' : 'down'}">${tc >= 0 ? '+' : ''}${tc}</div>` : '';
+
+  const pl = x => {
+    const br = x.brawler || {};
+    const star = bt.starPlayer && bt.starPlayer.tag === x.tag ? '<span class="star" title="Joueur star">★</span>' : '';
+    return `<div class="pl ${x.tag === meTag ? 'me' : ''}">
+      <img src="${bimg(br.id)}" alt="" loading="lazy" ${hide}>
+      <div><div class="pn">${esc(x.name)}${star}</div><div class="pb">${esc(br.name || '')} (${fmt(br.trophies)})</div></div>
+    </div>`;
+  };
+  let body = '';
+  if (bt.teams) body = bt.teams.map((t,i) => `<div><div class="teamlabel">Équipe ${i+1}</div><div class="team">${t.map(pl).join('')}</div></div>`).join('');
+  else if (bt.players) body = `<div class="team">${bt.players.map(pl).join('')}</div>`;
+
+  return `<details class="battle pop">
+    <summary>
+      <span class="res ${cls}">${label}</span>
+      <span><div class="bmode">${esc(prettyMode(ev.mode || bt.mode))}</div><div class="bmap">${esc(ev.map || '')}</div></span>
+      <span class="bmeta">${tcHTML}${ago(parseTime(b.battleTime))}</span>
+    </summary>
+    <div class="bbody">${body || '<p>Détails indisponibles.</p>'}</div>
+  </details>`;
+}
+
+/* ===== Ranked ===== */
+const RK = { tag:'', items:[], on:false, iv:null };
+const isRanked = b => /ranked|powerleague/i.test((b.battle || {}).type || '');
+const rload = t => { try{ return JSON.parse(store.get('bs_rk_' + t)) || { g:[], d:{} }; }catch(e){ return { g:[], d:{} }; } };
+const rsave = (t, o) => store.set('bs_rk_' + t, JSON.stringify(o));
+function compact(b, tag){
+  const bt = b.battle, T = bt.teams || [], m = T.findIndex(t => t.some(x => x.tag === tag));
+  if (m < 0) return null;
+  return { t:b.battleTime, mode:(b.event||{}).mode || bt.mode, map:(b.event||{}).map || '', res:bt.result, m,
+    teams:T.map(t => t.map(x => ({ tag:x.tag, n:x.name, b:(x.brawler||{}).id, bn:(x.brawler||{}).name }))) };
+}
+function saveRanked(tag, items){
+  const o = rload(tag), have = new Set(o.g.map(g => g.t));
+  items.filter(isRanked).forEach(b => { const g = compact(b, tag); if (g && !have.has(g.t)) o.g.push(g); });
+  rsave(tag, o);
+}
+function group(gs){ // regroupe les games d'une même série (mêmes 6 joueurs, best of 3)
+  const out = []; let cur = null;
+  gs.slice().sort((a,b) => a.t < b.t ? -1 : 1).forEach(g => {
+    const k = g.teams.flat().map(x => x.tag).sort().join();
+    if (cur && cur.k === k && cur.w < 2 && cur.l < 2 && cur.games.length < 3) cur.games.push(g);
+    else { cur = { id:g.t, k, games:[g], w:0, l:0 }; out.push(cur); }
+    if (g.res === 'victory') cur.w++; else if (g.res === 'defeat') cur.l++;
+  });
+  return out;
+}
+const plc = (x, me, ord) => { const i = ord.indexOf(x.tag);
+  return `<div class="pl ${x.tag === me ? 'me' : ''}">${i >= 0 ? `<b class="ob">${i+1}</b>` : ''}<img src="${bimg(x.b)}" alt="" loading="lazy" ${hide}><div><div class="pn">${esc(x.n)}</div><div class="pb">${esc(x.bn || '')}</div></div></div>`; };
+function sHTML(s, tag, d, open){
+  const r = s.w > s.l ? 'victory' : s.l > s.w ? 'defeat' : 'draw', g = s.games[0], ord = (d && d.order) || [];
+  const lab = ({victory:'Victoire', defeat:'Défaite', draw:'Égalité'})[r] + ' ' + s.w + '-' + s.l;
+  const tm = g.teams.map((t,i) => `<div><div class="teamlabel">${i === g.m ? 'Mon équipe' : 'Adversaires'}</div><div class="team">${t.map(x => plc(x, tag, ord)).join('')}</div></div>`);
+  if (g.m === 1) tm.reverse();
+  const maps = [...new Set(s.games.map(x => x.map))].join(', ');
+  return `<details class="battle pop" ${open ? 'open' : ''}><summary>
+    <span class="res ${r}">${lab}</span>
+    <span><div class="bmode">Ranked ${esc(prettyMode(g.mode))}</div><div class="bmap">${esc(maps)}</div></span>
+    <span class="bmeta">${ago(parseTime(s.games[s.games.length-1].t))}</span></summary>
+    <div class="bbody">${tm.join('')}
+      <div class="form">${s.games.map(x => `<span class="gc ${x.res}">${x.res === 'victory' ? 'V' : 'D'} ${esc(x.map)}</span>`).join('')}</div>
+      <div><button class="btn" type="button" data-ed="${esc(s.id)}">${ord.length ? 'Modifier' : 'Indiquer'} l'ordre de draft</button></div>
+    </div></details>`;
+}
+function matchList(items, tag){
+  const seen = new Set(items.filter(isRanked).map(b => b.battleTime)), d = rload(tag).d;
+  const ss = group(rload(tag).g).filter(s => s.games.some(g => seen.has(g.t)))
+    .map(s => ({ t:s.games[s.games.length-1].t, h:sHTML(s, tag, d[s.id]) }));
+  const oth = items.filter(b => !isRanked(b)).map(b => ({ t:b.battleTime, h:battleHTML(b, tag) }));
+  return ss.concat(oth).sort((a,b) => a.t < b.t ? 1 : -1).map(x => x.h).join('');
+}
+const pct = (w,l) => w + l ? Math.round(w/(w+l)*100) + '%' : '—';
+function rows(m, min, cmp){
+  const h = Object.values(m).filter(e => e.w + e.l >= min).sort(cmp || ((a,b) => (b.w+b.l) - (a.w+a.l))).slice(0,10).map(e => {
+    const n = e.w + e.l, p = Math.round(e.w/n*100);
+    return `<div class="row">${e.i ? `<img src="${e.i}" alt="" ${hide}>` : '<span></span>'}<span class="rn">${esc(e.n)}</span><span class="bar"><i style="width:${p}%;background:var(--${p >= 50 ? 'green' : 'red'})"></i></span><span class="rv">${p}% <small>${e.w}-${e.l}</small></span></div>`; }).join('');
+  return h || '<p class="mut">Pas encore assez de données.</p>';
+}
+function drawRanked(){
+  const tag = RK.tag, o = rload(tag), S = group(o.g), B = {}, M = {}, T = {}, E = {}, P = {}, F = {};
+  const add = (m,k,n,i,r) => { if (!k) return; const e = m[k] || (m[k] = { n, i, w:0, l:0 }); if (r === 'victory') e.w++; else if (r === 'defeat') e.l++; };
+  let GW = 0, GL = 0, SW = 0, SL = 0, nd = 0;
+  S.forEach(s => {
+    const r = s.w > s.l ? 'victory' : s.l > s.w ? 'defeat' : '';
+    if (r) r === 'victory' ? SW++ : SL++;
+    s.games.forEach(g => {
+      const mine = g.teams[g.m], me = mine.find(x => x.tag === tag) || {};
+      if (g.res === 'victory') GW++; else if (g.res === 'defeat') GL++;
+      add(B, me.b, me.bn, bimg(me.b), g.res); add(M, g.map, g.map, '', g.res);
+      mine.filter(x => x.tag !== tag).forEach(x => add(T, x.tag, x.n, '', g.res));
+      g.teams[1-g.m].forEach(x => add(E, x.b, x.bn, bimg(x.b), g.res));
+    });
+    const ord = (o.d[s.id] || {}).order || [];
+    if (ord.length === 6){ nd++; const g = s.games[0], mt = g.teams[g.m].map(x => x.tag), a = mt.includes(ord[0]), k = ord.indexOf(tag) + 1;
+      add(F, a ? 'a' : 'b', a ? 'Mon équipe a le 1er pick' : 'Adversaires : 1er pick', '', r);
+      if (k) add(P, k, 'Mon pick : n°' + k, '', r); }
+  });
+  const tiles = [['Séries', SW+'-'+SL, 'gold'], ['Victoires (séries)', pct(SW,SL)], ['Games', GW+'-'+GL], ['Victoires (games)', pct(GW,GL)]]
+    .map(([l,v,c]) => `<div class="stat pop ${c||''}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const forme = S.slice(-15).reverse().map(s => `<span class="gc ${s.w > s.l ? 'victory' : 'defeat'}">${s.w}-${s.l}</span>`).join('');
+  $('#tabR').innerHTML = `
+    <div class="rkhead"><span class="mut">${S.length} séries enregistrées sur ce navigateur</span>
+      <label class="mut"><input type="checkbox" id="auto" ${RK.on ? 'checked' : ''}> Actualiser toutes les 60 s</label></div>
+    <section class="stats">${tiles}</section>
+    ${forme ? `<div class="mut">Forme récente (la plus récente en premier)</div><div class="form">${forme}</div>` : ''}
+    <div class="panels">
+      <div class="panel pop"><h3>Brawlers</h3>${rows(B, 1)}</div>
+      <div class="panel pop"><h3>Maps</h3>${rows(M, 1)}</div>
+      <div class="panel pop"><h3>Draft</h3><p class="mut">Ordre renseigné pour ${nd} série(s) sur ${S.length}.</p>${rows(F, 1)}<div style="height:8px"></div>${rows(P, 1, (a,b) => a.n < b.n ? -1 : 1)}</div>
+      <div class="panel pop"><h3>Coéquipiers (2 games min.)</h3>${rows(T, 2)}</div>
+      <div class="panel pop"><h3>Brawlers adverses (2 games min.)</h3>${rows(E, 2)}</div>
+    </div>
+    <h2 class="sec">Séries ranked</h2>
+    <div class="battles">${S.slice().reverse().map(s => sHTML(s, tag, o.d[s.id], true)).join('') || '<p class="mut">Aucune partie ranked enregistrée. Joue une série puis relance la recherche.</p>'}</div>`;
+  $('#auto').onchange = e => { RK.on = e.target.checked; clearInterval(RK.iv);
+    if (RK.on) RK.iv = setInterval(async () => { try{ const bl = await api('/players/' + encTag(RK.tag.slice(1)) + '/battlelog'); saveRanked(RK.tag, bl.items || []); if (!$('#dlg').open) drawRanked(); }catch(e){} }, 60000); };
+}
+document.body.insertAdjacentHTML('beforeend', '<dialog id="dlg" class="pop"></dialog>');
+function openEd(id){
+  const o = rload(RK.tag), s = group(o.g).find(x => x.id === id); if (!s) return;
+  let ord = [...((o.d[id] || {}).order || [])]; const g = s.games[0], dlg = $('#dlg');
+  const paint = () => {
+    dlg.innerHTML = `<h3>Ordre de draft</h3><p class="mut">Clique sur les joueurs dans l'ordre où ils ont choisi leur brawler (1 = premier pick). Reclique pour retirer.</p>` +
+      g.teams.map((t,i) => `<div class="teamlabel" style="margin-top:12px">${i === g.m ? 'Mon équipe' : 'Adversaires'}</div><div class="team">${t.map(x => `<button type="button" class="pkb" data-g="${esc(x.tag)}">${plc(x, RK.tag, ord)}</button>`).join('')}</div>`).join('') +
+      `<div class="acts"><button class="btn" id="eClr" type="button">Effacer</button><button class="btn" id="eNo" type="button">Annuler</button><button class="btn main" id="eOk" type="button">Enregistrer</button></div>`;
+    dlg.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const i = ord.indexOf(b.dataset.g); i >= 0 ? ord.splice(i,1) : ord.push(b.dataset.g); paint(); });
+    $('#eClr').onclick = () => { ord = []; paint(); };
+    $('#eNo').onclick = () => dlg.close();
+    $('#eOk').onclick = () => { o.d[id] = { order:ord }; rsave(RK.tag, o); dlg.close(); drawRanked(); $('#mlist').innerHTML = matchList(RK.items, RK.tag); };
+  };
+  paint(); dlg.showModal();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ed]'); if (b) openEd(b.dataset.ed); });
+
+/* lien direct : page.html#TAG */
+if (location.hash.length > 1) search(location.hash.slice(1));
+</script>
+</body>
+</html>
